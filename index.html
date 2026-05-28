@@ -3,30 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>半導體 OHT EDD 派車排程系統</title>
+  <title>OHT EDD 排程系統</title>
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     body {
-      font-family: "Noto Sans TC", sans-serif;
       background: #f3f4f6;
+      font-family: "Noto Sans TC", sans-serif;
     }
 
     .card {
       background: white;
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
     }
 
     table {
-      border-collapse: collapse;
       width: 100%;
+      border-collapse: collapse;
     }
 
     th, td {
       border: 1px solid #e5e7eb;
-      padding: 10px;
+      padding: 12px;
       text-align: center;
     }
 
@@ -35,123 +36,160 @@
       color: white;
     }
 
-    input.table-input {
+    .table-input {
       width: 100%;
       border: none;
-      outline: none;
       text-align: center;
+      outline: none;
       background: transparent;
     }
 
     .badge {
-      padding: 4px 10px;
-      border-radius: 9999px;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: bold;
-      color: white;
     }
 
     .oht1 { background: #2563eb; }
     .oht2 { background: #059669; }
     .oht3 { background: #dc2626; }
+    .oht4 { background: #7c3aed; }
+    .oht5 { background: #ea580c; }
   </style>
 </head>
 
 <body class="p-6">
 
-  <div class="max-w-7xl mx-auto">
+<div class="max-w-7xl mx-auto">
 
-    <div class="mb-8">
-      <h1 class="text-4xl font-bold text-gray-800 mb-2">
-        半導體廠 OHT EDD 派車排程系統
-      </h1>
-      <p class="text-gray-600">
-        3 台 OHT（OHT1 / OHT2 / OHT3）之 Earliest Due Date 排程模擬
-      </p>
-    </div>
+  <!-- 標題 -->
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800">
+      半導體 OHT EDD 派車排程系統
+    </h1>
 
-    <div class="card p-6 mb-8">
-      <h2 class="text-2xl font-bold mb-4 text-gray-800">
-        1. JSON 資料輸入區
-      </h2>
+    <p class="text-gray-600 mt-2">
+      支援動態 OHT 數量、EDD 排程與延遲分析
+    </p>
+  </div>
 
-      <textarea
-        id="jsonInput"
-        class="w-full h-80 border border-gray-300 rounded-xl p-4 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-      ></textarea>
+  <!-- JSON 輸入 -->
+  <div class="card p-6 mb-8">
 
-      <div class="mt-4 flex gap-4">
-        <button
-          onclick="loadJSON()"
-          class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold transition"
-        >
-          載入並解析字串
-        </button>
+    <h2 class="text-2xl font-bold mb-4">
+      1. JSON 資料輸入
+    </h2>
 
-        <button
-          onclick="resetExample()"
-          class="bg-gray-700 hover:bg-gray-800 text-white px-6 py-3 rounded-xl font-bold transition"
-        >
-          重設範例資料
-        </button>
-      </div>
-    </div>
+    <textarea
+      id="jsonInput"
+      class="w-full h-80 border border-gray-300 rounded-xl p-4 font-mono text-sm"
+    ></textarea>
 
-    <div id="editorSection" class="card p-6 mb-8 hidden">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-        <h2 class="text-2xl font-bold text-gray-800">
-          2. 資料確認與微調
-        </h2>
+    <div class="mt-4 flex flex-wrap gap-4">
 
-        <button
-          onclick="runEDD()"
-          class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold text-lg transition"
-        >
-          運行 EDD 排程演算法
-        </button>
-      </div>
+      <button
+        onclick="loadJSON()"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold"
+      >
+        載入並解析
+      </button>
 
-      <div class="overflow-x-auto">
-        <table id="editorTable"></table>
-      </div>
-    </div>
+      <button
+        onclick="resetExample()"
+        class="bg-gray-700 hover:bg-gray-800 text-white px-6 py-3 rounded-xl font-bold"
+      >
+        重設範例
+      </button>
 
-    <div id="resultSection" class="card p-6 hidden">
-      <h2 class="text-2xl font-bold mb-4 text-gray-800">
-        3. EDD 排程結果
-      </h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-blue-50 p-4 rounded-xl">
-          <div class="text-sm text-gray-500">總任務數</div>
-          <div id="totalJobs" class="text-3xl font-bold text-blue-700">0</div>
-        </div>
-
-        <div class="bg-red-50 p-4 rounded-xl">
-          <div class="text-sm text-gray-500">總延遲時間</div>
-          <div id="totalDelay" class="text-3xl font-bold text-red-700">0</div>
-        </div>
-
-        <div class="bg-green-50 p-4 rounded-xl">
-          <div class="text-sm text-gray-500">平均延遲</div>
-          <div id="avgDelay" class="text-3xl font-bold text-green-700">0</div>
-        </div>
-
-        <div class="bg-yellow-50 p-4 rounded-xl">
-          <div class="text-sm text-gray-500">準時完成率</div>
-          <div id="onTimeRate" class="text-3xl font-bold text-yellow-700">0%</div>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table id="resultTable"></table>
-      </div>
     </div>
 
   </div>
 
-  <script>
-    const defaultJSON = `[
+  <!-- 編輯表格 -->
+  <div id="editorSection" class="card p-6 mb-8 hidden">
+
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-4">
+
+      <h2 class="text-2xl font-bold">
+        2. 資料確認與微調
+      </h2>
+
+      <div class="flex items-center gap-3">
+
+        <label class="font-bold text-gray-700">
+          OHT 數量：
+        </label>
+
+        <input
+          id="ohtCount"
+          type="number"
+          min="1"
+          value="3"
+          class="border rounded-lg px-3 py-2 w-24"
+        />
+
+        <button
+          onclick="runEDD()"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold"
+        >
+          運行 EDD 排程
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="overflow-x-auto">
+      <table id="editorTable"></table>
+    </div>
+
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultSection" class="card p-6 hidden">
+
+    <h2 class="text-2xl font-bold mb-4">
+      3. 排程結果
+    </h2>
+
+    <!-- KPI -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+
+      <div class="bg-blue-50 p-4 rounded-xl">
+        <div class="text-sm text-gray-500">總任務數</div>
+        <div id="totalJobs" class="text-3xl font-bold text-blue-700">0</div>
+      </div>
+
+      <div class="bg-red-50 p-4 rounded-xl">
+        <div class="text-sm text-gray-500">總延遲</div>
+        <div id="totalDelay" class="text-3xl font-bold text-red-700">0</div>
+      </div>
+
+      <div class="bg-green-50 p-4 rounded-xl">
+        <div class="text-sm text-gray-500">平均延遲</div>
+        <div id="avgDelay" class="text-3xl font-bold text-green-700">0</div>
+      </div>
+
+      <div class="bg-yellow-50 p-4 rounded-xl">
+        <div class="text-sm text-gray-500">準時率</div>
+        <div id="onTimeRate" class="text-3xl font-bold text-yellow-700">0%</div>
+      </div>
+
+    </div>
+
+    <div class="overflow-x-auto">
+      <table id="resultTable"></table>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const defaultJSON = `[
     {"任務": "T1", "可開始時間": 0, "搬運時間": 8, "需求到達時間": 14},
     {"任務": "T2", "可開始時間": 0, "搬運時間": 6, "需求到達時間": 12},
     {"任務": "T3", "可開始時間": 1, "搬運時間": 5, "需求到達時間": 10},
@@ -164,187 +202,259 @@
     {"任務": "T10", "可開始時間": 8, "搬運時間": 4, "需求到達時間": 16}
 ]`;
 
-    let currentData = [];
+let currentData = [];
 
-    window.onload = () => {
-      document.getElementById("jsonInput").value = defaultJSON;
-    };
+window.onload = () => {
+  document.getElementById("jsonInput").value = defaultJSON;
+};
 
-    function resetExample() {
-      document.getElementById("jsonInput").value = defaultJSON;
+function resetExample() {
+  document.getElementById("jsonInput").value = defaultJSON;
+}
+
+function loadJSON() {
+
+  const input = document.getElementById("jsonInput").value;
+
+  try {
+
+    currentData = JSON.parse(input);
+
+    if (!Array.isArray(currentData)) {
+      throw new Error("JSON 必須為陣列");
     }
 
-    function loadJSON() {
-      const input = document.getElementById("jsonInput").value;
+    renderEditorTable();
 
-      try {
-        currentData = JSON.parse(input);
+    document.getElementById("editorSection")
+      .classList.remove("hidden");
 
-        if (!Array.isArray(currentData)) {
-          throw new Error("JSON 必須是陣列格式");
-        }
+  } catch(err) {
+    alert("JSON 格式錯誤：\n" + err.message);
+  }
+}
 
-        renderEditorTable();
-        document.getElementById("editorSection").classList.remove("hidden");
+function renderEditorTable() {
 
-      } catch (err) {
-        alert("JSON 格式錯誤：\\n" + err.message);
-      }
+  const table = document.getElementById("editorTable");
+
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>任務</th>
+        <th>可開始時間</th>
+        <th>搬運時間</th>
+        <th>需求到達時間</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      ${currentData.map((item, index) => `
+
+        <tr>
+
+          <td class="font-bold">
+            ${item["任務"]}
+          </td>
+
+          <td>
+            <input
+              type="number"
+              class="table-input"
+              value="${item["可開始時間"]}"
+              onchange="updateValue(${index}, '可開始時間', this.value)"
+            />
+          </td>
+
+          <td>
+            <input
+              type="number"
+              class="table-input"
+              value="${item["搬運時間"]}"
+              onchange="updateValue(${index}, '搬運時間', this.value)"
+            />
+          </td>
+
+          <td>
+            <input
+              type="number"
+              class="table-input"
+              value="${item["需求到達時間"]}"
+              onchange="updateValue(${index}, '需求到達時間', this.value)"
+            />
+          </td>
+
+        </tr>
+
+      `).join("")}
+
+    </tbody>
+  `;
+}
+
+function updateValue(index, key, value) {
+  currentData[index][key] = Number(value);
+}
+
+function runEDD() {
+
+  // EDD 排序
+  const jobs = [...currentData].sort(
+    (a, b) => a["需求到達時間"] - b["需求到達時間"]
+  );
+
+  // OHT 數量
+  const ohtCount = Number(
+    document.getElementById("ohtCount").value
+  );
+
+  // 建立 OHT
+  const ohts = [];
+
+  for (let i = 0; i < ohtCount; i++) {
+
+    ohts.push({
+      name: `OHT${i + 1}`,
+      available: 0
+    });
+
+  }
+
+  const results = [];
+
+  jobs.forEach((job, index) => {
+
+    // 找最早有空 OHT
+    ohts.sort((a, b) => a.available - b.available);
+
+    const selected = ohts[0];
+
+    // 起始時間從 OHT 時間開始
+    let startTime = selected.available;
+
+    // 若尚未到可開始時間則等待
+    if (startTime < job["可開始時間"]) {
+      startTime = job["可開始時間"];
     }
 
-    function renderEditorTable() {
-      const table = document.getElementById("editorTable");
+    // 到達時間
+    const arrivalTime =
+      startTime + job["搬運時間"];
 
-      table.innerHTML = `
-        <thead>
-          <tr>
-            <th>任務</th>
-            <th>可開始時間</th>
-            <th>搬運時間</th>
-            <th>需求到達時間</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${currentData.map((item, index) => `
-            <tr>
-              <td class="font-bold">${item["任務"]}</td>
+    // 延遲
+    const delay = Math.max(
+      0,
+      arrivalTime - job["需求到達時間"]
+    );
 
-              <td>
-                <input
-                  class="table-input"
-                  type="number"
-                  value="${item["可開始時間"]}"
-                  onchange="updateValue(${index}, '可開始時間', this.value)"
-                />
-              </td>
+    // 更新 OHT 時間
+    selected.available = arrivalTime;
 
-              <td>
-                <input
-                  class="table-input"
-                  type="number"
-                  value="${item["搬運時間"]}"
-                  onchange="updateValue(${index}, '搬運時間', this.value)"
-                />
-              </td>
+    results.push({
+      order: index + 1,
+      task: job["任務"],
+      oht: selected.name,
+      start: startTime,
+      arrival: arrivalTime,
+      due: job["需求到達時間"],
+      delay: delay
+    });
 
-              <td>
-                <input
-                  class="table-input"
-                  type="number"
-                  value="${item["需求到達時間"]}"
-                  onchange="updateValue(${index}, '需求到達時間', this.value)"
-                />
-              </td>
-            </tr>
-          `).join("")}
-        </tbody>
-      `;
-    }
+  });
 
-    function updateValue(index, key, value) {
-      currentData[index][key] = Number(value);
-    }
+  renderResult(results);
+}
 
-    function runEDD() {
-      const jobs = [...currentData].sort(
-        (a, b) => a["需求到達時間"] - b["需求到達時間"]
-      );
+function renderResult(results) {
 
-      const ohts = [
-        { name: "OHT1", available: 0 },
-        { name: "OHT2", available: 0 },
-        { name: "OHT3", available: 0 }
-      ];
+  document.getElementById("resultSection")
+    .classList.remove("hidden");
 
-      const results = [];
+  const totalDelay =
+    results.reduce((sum, r) => sum + r.delay, 0);
 
-      jobs.forEach((job, index) => {
-        ohts.sort((a, b) => a.available - b.available);
-        const selected = ohts[0];
+  const avgDelay =
+    (totalDelay / results.length).toFixed(2);
 
-        const startTime = Math.max(
-          selected.available,
-          job["可開始時間"]
-        );
+  const onTime =
+    results.filter(r => r.delay === 0).length;
 
-        const arrivalTime = startTime + job["搬運時間"];
+  const onTimeRate =
+    ((onTime / results.length) * 100).toFixed(1);
 
-        const delay = Math.max(
-          0,
-          arrivalTime - job["需求到達時間"]
-        );
+  document.getElementById("totalJobs")
+    .innerText = results.length;
 
-        selected.available = arrivalTime;
+  document.getElementById("totalDelay")
+    .innerText = totalDelay;
 
-        results.push({
-          order: index + 1,
-          task: job["任務"],
-          oht: selected.name,
-          start: startTime,
-          arrival: arrivalTime,
-          due: job["需求到達時間"],
-          delay: delay
-        });
-      });
+  document.getElementById("avgDelay")
+    .innerText = avgDelay;
 
-      renderResult(results);
-    }
+  document.getElementById("onTimeRate")
+    .innerText = onTimeRate + "%";
 
-    function renderResult(results) {
-      document.getElementById("resultSection").classList.remove("hidden");
+  const table = document.getElementById("resultTable");
 
-      const totalDelay = results.reduce((sum, r) => sum + r.delay, 0);
-      const avgDelay = (totalDelay / results.length).toFixed(2);
-      const onTimeCount = results.filter(r => r.delay === 0).length;
-      const onTimeRate = ((onTimeCount / results.length) * 100).toFixed(1);
+  table.innerHTML = `
+    <thead>
 
-      document.getElementById("totalJobs").innerText = results.length;
-      document.getElementById("totalDelay").innerText = totalDelay;
-      document.getElementById("avgDelay").innerText = avgDelay;
-      document.getElementById("onTimeRate").innerText = onTimeRate + "%";
+      <tr>
+        <th>順序</th>
+        <th>任務</th>
+        <th>分配 OHT</th>
+        <th>起始時間</th>
+        <th>到達時間</th>
+        <th>需求到達時間</th>
+        <th>延遲時間</th>
+      </tr>
 
-      const table = document.getElementById("resultTable");
+    </thead>
 
-      table.innerHTML = `
-        <thead>
-          <tr>
-            <th>順序</th>
-            <th>任務</th>
-            <th>分配 OHT</th>
-            <th>起始時間</th>
-            <th>到達時間</th>
-            <th>需求到達時間</th>
-            <th>延遲時間</th>
-          </tr>
-        </thead>
+    <tbody>
 
-        <tbody>
-          ${results.map(r => `
-            <tr class="${r.delay > 0 ? 'bg-red-50' : ''}">
+      ${results.map(r => `
 
-              <td>${r.order}</td>
-              <td class="font-bold">${r.task}</td>
+        <tr class="${r.delay > 0 ? 'bg-red-50' : ''}">
 
-              <td>
-                <span class="badge ${r.oht.toLowerCase()}">
-                  ${r.oht}
-                </span>
-              </td>
+          <td>${r.order}</td>
 
-              <td>${r.start}</td>
-              <td>${r.arrival}</td>
-              <td>${r.due}</td>
+          <td class="font-bold">
+            ${r.task}
+          </td>
 
-              <td class="${r.delay > 0 ? 'text-red-600 font-bold' : 'text-green-600'}">
-                ${r.delay}
-              </td>
+          <td>
+            <span class="badge ${r.oht.toLowerCase()}">
+              ${r.oht}
+            </span>
+          </td>
 
-            </tr>
-          `).join("")}
-        </tbody>
-      `;
-    }
-  </script>
+          <td>${r.start}</td>
+
+          <td>${r.arrival}</td>
+
+          <td>${r.due}</td>
+
+          <td class="${
+            r.delay > 0
+            ? 'text-red-600 font-bold'
+            : 'text-green-600'
+          }">
+
+            ${r.delay}
+
+          </td>
+
+        </tr>
+
+      `).join("")}
+
+    </tbody>
+  `;
+}
+
+</script>
 
 </body>
 </html>
